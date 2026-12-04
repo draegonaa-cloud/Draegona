@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DRAEGONA - Create cinematic AI videos from your imagination.">
+  <title>DRAEGONA | AI Cinematic Studio</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#080a12;--panel:#151827;--line:#303044;--purple:#b99aff;--muted:#b9b5c8;--green:#74e0b0}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#fff;font-family:Inter,Arial,sans-serif}
+    header{min-height:76px;display:flex;align-items:center;justify-content:space-between;padding:14px 7%;border-bottom:1px solid #252535;gap:18px;flex-wrap:wrap}
+    .logo{font-size:26px;font-weight:900;letter-spacing:3px;color:var(--purple)}
+    nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+    nav a{color:#ddd;text-decoration:none;font-size:14px}
+    button,.btn{border:0;cursor:pointer;background:var(--purple);color:#10091d;padding:12px 18px;border-radius:9px;text-decoration:none;font-weight:800}
+    button.secondary{background:#27243a;color:#fff;border:1px solid #45405c}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .hero{text-align:center;padding:90px 20px 75px;background:radial-gradient(ellipse at top,#382750,#080a12 70%)}
+    h1{font-size:clamp(40px,7vw,76px);margin:0 0 18px}
+    h1 span{color:var(--purple)}
+    .hero p{font-size:18px;line-height:1.8;color:#c5c1d0;max-width:720px;margin:0 auto}
+    section{padding:55px 7%;max-width:1250px;margin:auto}
+    h2{font-size:30px;margin:0 0 14px}
+    .sub{color:var(--muted);line-height:1.7}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:28px}
+    .card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+    .card h3{color:#c9aaff;margin-top:0}
+    .card p{color:#aaa;line-height:1.7}
+    .auth-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:25px}
+    label{display:block;color:#d8d3e5;font-size:13px;margin:14px 0 7px}
+    input,textarea,select{width:100%;padding:13px;border-radius:9px;border:1px solid #414158;background:#0c1020;color:#fff;font:inherit}
+    textarea{min-height:105px;resize:vertical}
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .row>*{flex:1}
+    .hidden{display:none!important}
+    .notice{padding:12px 14px;border-radius:10px;background:#211d31;color:#d9caff;border:1px solid #463765;margin-top:14px;line-height:1.55}
+    .success{color:var(--green)}
+    .error{color:#ff9d9d}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:20px 0}
+    .stat{background:#0e1220;border:1px solid #303044;padding:16px;border-radius:12px}
+    .stat small{color:#aaa;display:block;margin-bottom:8px}
+    .stat strong{font-size:21px}
+    .pill{display:inline-block;padding:5px 10px;border-radius:30px;background:#263d35;color:#8df0bd;font-size:12px;font-weight:800}
+    .history-item{border-top:1px solid #303044;padding:13px 0;color:#ddd;overflow-wrap:anywhere}
+    footer{border-top:1px solid #252535;text-align:center;padding:28px;color:#888;margin-top:40px}
+    .tiny{font-size:12px;color:#999;line-height:1.6}
+    @media(max-width:600px){header{padding:14px 5%}.hero{padding-top:65px}section{padding:42px 5%}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">DRAEGONA</div>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#account">Account</a>
+    <a href="#studio">Studio</a>
+    <button id="navLogin" class="secondary" onclick="document.getElementById('account').scrollIntoView({behavior:'smooth'})">Login / Sign up</button>
+    <button id="logoutBtn" class="hidden secondary" onclick="signOut()">Log out</button>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Imagine. Create. <span>Animate.</span></h1>
+    <p>Your imagination deserves a cinematic experience. Create an account, explore the studio, and prepare your ideas for AI-powered video creation.</p>
+    <a class="btn" href="#studio">Open Creative Studio</a>
+  </div>
+
+  <section id="features">
+    <h2>Creative Studio</h2>
+    <p class="sub">A home for your cinematic ideas.</p>
+    <div class="cards">
+      <div class="card"><h3>Text to Video</h3><p>Describe a scene and prepare a text-to-video generation request.</p></div>
+      <div class="card"><h3>Image to Video</h3><p>Prepare an image-to-video workflow. Image upload and GPU processing will be connected in a later backend stage.</p></div>
+      <div class="card"><h3>Creator Dashboard</h3><p>Access your account, available credits, and generation request history.</p></div>
+    </div>
+  </section>
+
+  <section id="account">
+    <h2>Your Account</h2>
+    <p class="sub">Create a new account or sign in to access your private dashboard.</p>
+    <div id="authArea" class="auth-wrap">
+      <div class="panel">
+        <h3>Create account</h3>
+        <form id="signupForm">
+          <label for="signupName">Display name</label>
+          <input id="signupName" type="text" maxlength="60" placeholder="Your name" required>
+          <label for="signupEmail">Email</label>
+          <input id="signupEmail" type="email" autocomplete="email" required>
+          <label for="signupPassword">Password (at least 8 characters)</label>
+          <input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required>
+          <div class="row"><button type="submit">Create account</button></div>
+        </form>
+      </div>
+      <div class="panel">
+        <h3>Welcome back</h3>
+        <form id="loginForm">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" autocomplete="email" required>
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required>
+          <div class="row"><button type="submit">Log in</button></div>
+        </form>
+        <p class="tiny">If email confirmation is enabled in Supabase, confirm the email before logging in.</p>
+      </div>
+    </div>
+    <div id="message" class="notice hidden" role="status"></div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="panel">
+      <h2 id="welcomeTitle">Your Dashboard</h2>
+      <p class="sub">Your account overview.</p>
+      <div class="stats">
+        <div class="stat"><small>Account role</small><strong id="roleValue">User</strong></div>
+        <div class="stat"><small>Credits</small><strong id="creditsValue">—</strong></div>
+        <div class="stat"><small>Account email</small><strong id="emailValue" style="font-size:14px;overflow-wrap:anywhere">—</strong></div>
+      </div>
+      <div id="ownerNotice" class="notice hidden"><span class="pill">OWNER</span><br><br>Your account has the owner role. The interface will show owner access; generation capacity still depends on the GPU backend and its available resources.</div>
+      <p class="tiny">Your role is read from your protected Supabase profile. Never allow users to change their own role from this page.</p>
+    </div>
+  </section>
+
+  <section id="studio">
+    <h2>AI Video Studio</h2>
+    <p class="sub">Sign in to submit a generation request to your account history.</p>
+    <div class="panel">
+      <form id="generationForm">
+        <label for="mode">Generation mode</label>
+        <select id="mode"><option value="text_to_video">Text to Video</option><option value="image_to_video">Image to Video (backend not connected yet)</option></select>
+        <label for="prompt">Describe your video</label>
+        <textarea id="prompt" maxlength="3000" placeholder="Example: A cinematic wide shot of an ancient city at sunrise, realistic details, slow camera movement..." required></textarea>
+        <div class="row"><button id="generateBtn" type="submit">Save generation request</button></div>
+      </form>
+      <p class="tiny">Important: this first version saves a request in Supabase. It does not generate or render a video yet. A trusted GPU worker/API must be connected before real video generation can run.</p>
+      <div id="generationMessage" class="notice hidden"></div>
+    </div>
+  </section>
+
+  <section id="history" class="hidden">
+    <div class="panel">
+      <h2>Your Generation History</h2>
+      <div id="historyList" class="sub">Loading…</div>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2>About DRAEGONA</h2>
+    <p class="sub">Our mission is to make AI-powered video creation accessible to everyone.</p>
+  </section>
+</main>
+<footer>© 2026 DRAEGONA. All rights reserved.</footer>
+
+<script>
+  // Supabase project configuration: publishable key is intended for browser use.
+  const SUPABASE_URL = 'https://vrpmaddzvzpqctbmbpph.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_KJ3i0UhFHEqaAA8-UgBHqw_MNr5BZpJ';
+  const { createClient } = supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  let currentUser = null;
+  let currentProfile = null;
+
+  const el = id => document.getElementById(id);
+  function showMessage(text, type='') {
+    const box = el('message');
+    box.textContent = text;
+    box.className = 'notice' + (type ? ' ' + type : '');
+    box.classList.remove('hidden');
+  }
+  function showGenerationMessage(text, type='') {
+    const box = el('generationMessage');
+    box.textContent = text;
+    box.className = 'notice' + (type ? ' ' + type : '');
+    box.classList.remove('hidden');
+  }
+  function setSignedInUI(signedIn) {
+    el('authArea').classList.toggle('hidden', signedIn);
+    el('dashboard').classList.toggle('hidden', !signedIn);
+    el('history').classList.toggle('hidden', !signedIn);
+    el('logoutBtn').classList.toggle('hidden', !signedIn);
+    el('navLogin').classList.toggle('hidden', signedIn);
+  }
+
+  async function loadDashboard(user) {
+    currentUser = user;
+    const { data: profile, error } = await db
+      .from('profiles')
+      .select('id, display_name, role, credits')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (error) {
+      showMessage('Signed in, but profile could not be loaded: ' + error.message, 'error');
+      return;
+    }
+    if (!profile) {
+      showMessage('Your login works, but your profile row is missing. Ask the site owner to check the new-user profile trigger.', 'error');
+      return;
+    }
+
+    currentProfile = profile;
+    const isOwner = profile.role === 'owner';
+    el('welcomeTitle').textContent = 'Welcome, ' + (profile.display_name || 'Creator');
+    el('roleValue').textContent = isOwner ? 'OWNER' : 'User';
+    // Display owner access without changing the stored credit balance.
+    el('creditsValue').textContent = isOwner ? 'Unlimited (Owner)' : String(profile.credits);
+    el('emailValue').textContent = user.email || '—';
+    el('ownerNotice').classList.toggle('hidden', !isOwner);
+    setSignedInUI(true);
+    await loadHistory();
+  }
+
+  async function loadHistory() {
+    const { data, error } = await db
+      .from('generations')
+      .select('id, prompt, mode, status, created_at')
+      .eq('user_id', currentUser.id)
+      .order('created_at', { ascending: false })
+      .limit(20);
+
+    if (error) {
+      el('historyList').textContent = 'Could not load history: ' + error.message;
+      return;
+    }
+    if (!data || data.length === 0) {
+      el('historyList').textContent = 'No generation requests yet.';
+      return;
+    }
+    el('historyList').innerHTML = '';
+    data.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      const date = new Date(item.created_at).toLocaleString();
+      const title = document.createElement('strong');
+      title.textContent = item.mode.replaceAll('_', ' ') + ' · ' + item.status;
+      const detail = document.createElement('div');
+      detail.textContent = item.prompt;
+      const time = document.createElement('small');
+      time.className = 'tiny';
+      time.textContent = date;
+      div.append(title, detail, time);
+      el('historyList').appendChild(div);
+    });
+  }
+
+  el('signupForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const display_name = el('signupName').value.trim();
+    const email = el('signupEmail').value.trim();
+    const password = el('signupPassword').value;
+    const { data, error } = await db.auth.signUp({
+      email, password, options: { data: { display_name } }
+    });
+    if (error) return showMessage(error.message, 'error');
+    if (data.session && data.user) {
+      await loadDashboard(data.user);
+      showMessage('Account created successfully.', 'success');
+    } else {
+      showMessage('Signup submitted. Check your email for a confirmation link, then log in.', 'success');
+    }
+  });
+
+  el('loginForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const email = el('loginEmail').value.trim();
+    const password = el('loginPassword').value;
+    const { data, error } = await db.auth.signInWithPassword({ email, password });
+    if (error) return showMessage(error.message, 'error');
+    await loadDashboard(data.user);
+    showMessage('You are now logged in.', 'success');
+  });
+
+  async function signOut() {
+    const { error } = await db.auth.signOut();
+    if (error) return showMessage(error.message, 'error');
+    currentUser = null;
+    currentProfile = null;
+    setSignedInUI(false);
+    showMessage('You have been logged out.', 'success');
+  }
+
+  el('generationForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!currentUser || !currentProfile) {
+      showGenerationMessage('Please log in before submitting a request.', 'error');
+      return;
+    }
+    const prompt = el('prompt').value.trim();
+    const mode = el('mode').value;
+    if (!prompt) return showGenerationMessage('Please enter a video description.', 'error');
+    if (mode === 'image_to_video') {
+      return showGenerationMessage('Image-to-Video is not active yet. The image upload and GPU processing backend still need to be connected.', 'error');
+    }
+    el('generateBtn').disabled = true;
+    const { error } = await db.from('generations').insert({
+      user_id: currentUser.id,
+      prompt,
+      mode
+    });
+    el('generateBtn').disabled = false;
+    if (error) return showGenerationMessage('Request could not be saved: ' + error.message, 'error');
+    el('prompt').value = '';
+    showGenerationMessage('Your request has been saved to history. Video rendering is not connected yet; the GPU backend is the next stage.', 'success');
+    await loadHistory();
+  });
+
+  db.auth.onAuthStateChange((_event, session) => {
+    if (session?.user && !currentUser) {
+      setTimeout(() => loadDashboard(session.user), 0);
+    } else if (!session) {
+      currentUser = null;
+      currentProfile = null;
+      setSignedInUI(false);
+    }
+  });
+
+  (async () => {
+    const { data: { session } } = await db.auth.getSession();
+    if (session?.user) await loadDashboard(session.user);
+    else setSignedInUI(false);
+  })();
+</script>
+</body>
+</html>
