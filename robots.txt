@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://draegona.pages.dev/sitemap.xml
