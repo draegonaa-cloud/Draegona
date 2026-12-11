@@ -224,19 +224,40 @@ function prefix(t){$('prompt').value=($('prompt').value?$('prompt').value+' ':''
 function imagePrefix(t){$('imagePrompt').value=($('imagePrompt').value?$('imagePrompt').value+' ':'')+t;$('imagePrompt').focus()}
 async function submitImageGeneration(){
  if(!currentUser||!currentProfile){message('imageMessage','Please log in before generating an image.','error');return}
- const prompt=$('imagePrompt').value.trim();if(prompt.length<3)return message('imageMessage','Please write a more detailed image prompt first.','error');
- const btn=$('imageGenerateBtn');btn.disabled=true;btn.textContent='Submitting request…';
+ const prompt=$('imagePrompt').value.trim();
+ if(prompt.length<3)return message('imageMessage','Please write a more detailed image prompt first.','error');
+ const btn=$('imageGenerateBtn');
+ btn.disabled=true;
+ btn.textContent='Submitting request…';
  try{
-  const {data,error}=await db.functions.invoke('create-image-generation',{body:{prompt,aspect_ratio:$('imageRatio').value,style:$('imageStyle').value,mode:'text_to_image'}});
-  if(error){let detail=error.message;try{const payload=await error.context.json();if(payload?.error)detail=payload.error}catch(_){}throw new Error(detail)}
-  if(data?.error)throw new Error(data.error);
-  if(data?.image_url){$('generatedImagePreview').src=data.image_url;$('imagePreviewBox').classList.add('has-image');$('imagePreviewStatus').textContent='Image generated successfully';$('imageDownloadLink').href=data.image_url;$('imageDownloadLink').classList.remove('hidden');message('imageMessage','Image generated successfully.','success')}
-  else if(data?.status==='queued'||data?.generation_id){$('imagePreviewStatus').textContent='Request queued — waiting for GPU worker';message('imageMessage','Your image request was queued. The image GPU worker must be online to render it. Refresh Image History to track the request.','success')}
-  else{message('imageMessage','The backend accepted the request but did not return an image yet. Check Image History.','success')}
-  $('imagePrompt').value='';await loadImageHistory();
- }catch(err){message('imageMessage','Image request could not be submitted: '+(err?.message||'Please try again.'),'error')}
- finally{btn.disabled=false;btn.textContent='✦  Generate image'}
+  const {data,error}=await db.functions.invoke('create-image-generation',{
+   body:{
+    prompt,
+    aspect_ratio:$('imageRatio').value,
+    style:$('imageStyle').value,
+    mode:'text_to_image'
+   }
+  });
+  if(error){
+   let detail=error.message;
+   try{const payload=await error.context.json();if(payload?.error)detail=payload.error}catch(_){}
+   throw new Error(detail);
+  }
+  if(!data?.success||!data?.job?.id){
+   throw new Error(data?.error||'Image job was not created');
+  }
+  $('imagePreviewStatus').textContent='Request queued — waiting for GPU worker';
+  message('imageMessage','Image generation job added to queue. Job ID: '+data.job.id,'success');
+  $('imagePrompt').value='';
+  await loadImageHistory();
+ }catch(err){
+  message('imageMessage','Image request could not be submitted: '+(err?.message||'Please try again.'),'error');
+ }finally{
+  btn.disabled=false;
+  btn.textContent='✦  Generate image';
+ }
 }
+
 async function loadImageHistory(){
  if(!currentUser){$('imageHistoryList').textContent='Sign in to view your image history.';return}
  const root=$('imageHistoryList');root.textContent='Loading image history…';
