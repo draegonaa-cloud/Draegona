@@ -150,14 +150,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     <div class="two"><div class="field"><label for="ratio">ASPECT RATIO</label><select id="ratio"><option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Portrait</option><option value="1:1">1:1 Square</option></select></div><div class="field"><label for="duration">DURATION</label><select id="duration"><option value="60" selected>1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></div></div>
     <div class="two"><div class="field"><label for="style">VISUAL STYLE</label><select id="style"><option>Photorealistic cinema</option><option>Historical realism</option><option>Documentary realism</option><option>Epic fantasy</option><option>Period drama</option></select></div><div class="field"><label for="camera">CAMERA MOVEMENT</label><select id="camera"><option>Slow cinematic tracking</option><option>Wide establishing shot</option><option>Close-up push-in</option><option>Drone / aerial sweep</option><option>Handheld realism</option><option>Static locked shot</option></select></div></div>
     <div class="field"><label for="negative">NEGATIVE PROMPT <span class="muted">(OPTIONAL)</span></label><input id="negative" placeholder="Blurry, distorted face, extra fingers, text, watermark"></div>
-         <div class="section-head" style="margin-top:20px"><div><h3>Script, voices & output quality</h3><p>Optional dialogue track for narration and character voices.</p></div></div>
+         <div class="section-head" style="margin-top:20px"><div><h3>Script, voices & output quality</h3><p>Optional script track. Voice-over and subtitle rendering depend on the connected worker.</p></div></div>
      <div class="field"><label for="scriptText">SCRIPT / CHARACTER DIALOGUE</label><textarea id="scriptText" maxlength="12000" placeholder="Narrator: The year is 994. The armies gather outside Ghazni.
 Mahmud: Today, we defend our homeland.
-Ayaz: My Sultan, the troops are ready."></textarea><p class="muted" style="font-size:10px">Use one line per speaker: Character [male/female]: dialogue. Gender tags choose a voice per character. This creates voice-over and subtitles; it does not automatically animate mouth movements.</p></div>
+Ayaz: My Sultan, the troops are ready."></textarea><p class="muted" style="font-size:10px">Use one line per speaker: Character [male/female]: dialogue. Gender tags choose a voice per character. The script is saved with the job. Voice-over and subtitles are produced only when the connected worker supports them; this does not automatically animate mouth movements.</p></div>
      <div class="two"><div class="field"><label for="scriptLanguage">DIALOGUE LANGUAGE</label><select id="scriptLanguage"><option value="en">English</option><option value="ur">Urdu</option><option value="tr">Turkish</option></select></div><div class="field"><label for="defaultVoice">DEFAULT VOICE</label><select id="defaultVoice"><option value="auto">Automatic by language</option><option value="en-US-GuyNeural">English · Male</option><option value="en-US-AriaNeural">English · Female</option><option value="ur-PK-AsadNeural">Urdu · Male</option><option value="ur-PK-UzmaNeural">Urdu · Female</option><option value="tr-TR-AhmetNeural">Turkish · Male</option><option value="tr-TR-EmelNeural">Turkish · Female</option></select></div></div>
      <div class="two"><div class="field"><label for="outputResolution">OUTPUT RESOLUTION</label><select id="outputResolution"><option value="1080p" selected>1080p upscale (1920×1080)</option><option value="720p">720p upscale (1280×720)</option><option value="source">Native render size</option></select></div><div class="field"><label for="qualityPreset">ENCODING QUALITY</label><select id="qualityPreset"><option value="high" selected>High · CRF 19</option><option value="balanced">Balanced · CRF 22</option><option value="compact">Smaller file · CRF 25</option></select></div></div>
      <div class="chips"><label style="display:flex;align-items:center;gap:8px"><input id="subtitlesEnabled" type="checkbox" checked style="width:auto"> Burn subtitles into video</label><label style="display:flex;align-items:center;gap:8px"><input id="lipSyncRequested" type="checkbox" style="width:auto"> Request experimental lip-sync</label></div>
-     <p class="muted" style="font-size:10px">Lip-sync requires a separate face-animation model and compatible face footage. It is not included in the current LTX worker; selecting it records the request but will not falsely claim lip-sync was rendered.</p>
+     <p class="muted" style="font-size:10px">Lip-sync requires a separate face-animation model and compatible face footage. It is not included in the current LTX worker; selecting it only records the request and does not mean lip-sync will be rendered.</p>
 <button class="generate" id="generateBtn" onclick="submitGeneration()">✦ &nbsp; Submit generation request</button>
     <div id="genMessage" class="message hidden"></div>
     <p class="muted" style="font-size:10px;margin:12px 0 0">Requests are queued securely. A Kaggle ComfyUI GPU worker must be running to render them; free GPU sessions are temporary and may stop.</p>
@@ -378,27 +378,107 @@ $('adminRefreshBtn').addEventListener('click',loadAdminData);
 async function signOut(){const {error}=await db.auth.signOut();if(error)return message('authMessage',error.message,'error');currentUser=null;currentProfile=null;$('adminNav').classList.add('hidden');$('topUser').textContent='Guest session';$('avatar').textContent='D';$('sidePlan').textContent='Sign in to your studio';$('sidePlanText').textContent='Your creative workspace, all in one place.';signedUI(false);go('studio')}
  async function submitGeneration(){
   if(!currentUser||!currentProfile){message('genMessage','Please log in before submitting a generation request.','error');return}
-  const prompt=$('prompt').value.trim();if(prompt.length<3)return message('genMessage','Please describe your scene first.','error');
-  let imagePath=null;const imageFile=mode==='image_to_video'?$('imageFile')?.files?.[0]:null;
-  if(mode==='image_to_video'&&!imageFile)return message('genMessage','Please choose a reference image for Image-to-Video.','error');
+  const prompt=$('prompt').value.trim();
+  if(prompt.length<3)return message('genMessage','Please describe your scene first.','error');
+
+  const scriptText=$('scriptText').value.trim();
+  if(scriptText.length>12000)return message('genMessage','Script must be 12,000 characters or fewer.','error');
+
+  const selectedMode=mode;
+  const imageFile=selectedMode==='image_to_video'?$('imageFile')?.files?.[0]:null;
+  if(selectedMode==='image_to_video'&&!imageFile)return message('genMessage','Please choose a reference image for Image-to-Video.','error');
   if(imageFile&&(!['image/jpeg','image/png','image/webp'].includes(imageFile.type)||imageFile.size>10*1024*1024))return message('genMessage','Use a JPG, PNG or WEBP image up to 10 MB.','error');
-  const duration=Number($('duration').value),ratio=$('ratio').value;
-  const fullPrompt=[prompt,'Visual style: '+$('style').value,'Camera movement: '+$('camera').value,'Aspect ratio: '+ratio,'Quality direction: photorealistic, coherent anatomy, natural motion, detailed textures, stable exposure, no flicker'].join('\n');
-  const scriptText=$('scriptText').value.trim(),language=$('scriptLanguage').value,voice=$('defaultVoice').value;
+
+  const duration=Number($('duration').value);
+  const ratio=$('ratio').value;
+  const language=$('scriptLanguage').value;
+  const voice=$('defaultVoice').value;
+  const resolution=$('outputResolution').value;
+  const quality=$('qualityPreset').value;
+  const subtitles=$('subtitlesEnabled').checked;
+  const lipSync=$('lipSyncRequested').checked;
+  const negativePrompt=$('negative').value.trim();
+  const fullPrompt=[
+   prompt,
+   'Visual style: '+$('style').value,
+   'Camera movement: '+$('camera').value,
+   'Aspect ratio: '+ratio,
+   'Quality direction: photorealistic, coherent anatomy, natural motion, detailed textures, stable exposure, no flicker'
+  ].join('\n');
+
+  let imagePath=null;
+  let jobWasQueued=false;
   $('generateBtn').disabled=true;
   try{
-   if(imageFile){imagePath=currentUser.id+'/inputs/'+crypto.randomUUID()+'.'+(imageFile.type==='image/png'?'png':imageFile.type==='image/webp'?'webp':'jpg');const {error:uploadError}=await db.storage.from('generation-assets').upload(imagePath,imageFile,{contentType:imageFile.type,upsert:false});if(uploadError)throw new Error('Image upload failed: '+uploadError.message)}
-   const {data,error}=await db.functions.invoke('create-generation',{body:{prompt:fullPrompt,negative_prompt:$('negative').value.trim(),mode,duration_seconds:duration,aspect_ratio:ratio,image_path:imagePath}});
-   if(error){let detail=error.message;try{const payload=await error.context.json();if(payload?.error)detail=payload.error}catch(_){}throw new Error(detail)}if(data?.error)throw new Error(data.error);
-   let jobId=data?.id||data?.generation_id||data?.job_id||data?.generation?.id;
-   if(!jobId){const {data:found,error:findErr}=await db.from('generations').select('id').eq('user_id',currentUser.id).eq('prompt',fullPrompt).eq('status','pending').order('created_at',{ascending:false}).limit(1).maybeSingle();if(!findErr)jobId=found?.id}
-   if(jobId){const {error:settingsError}=await db.rpc('save_generation_media_settings',{p_job_id:jobId,p_script_text:scriptText,p_language:language,p_voice:voice,p_resolution:$('outputResolution').value,p_quality:$('qualityPreset').value,p_subtitles_enabled:$('subtitlesEnabled').checked,p_lip_sync_requested:$('lipSyncRequested').checked});if(settingsError)throw new Error('Job queued, but media settings could not be saved. Apply the DRAEGONA media migration and retry this job: '+settingsError.message)}
-   else if(scriptText)throw new Error('The generation was queued, but its job ID was not returned; script/voice settings were not saved. Check Edge Function response fields.');
-   message('genMessage','Your request is queued. The worker will render the video and, when a script is supplied, generate voice-over and subtitles. Lip-sync is not yet available in this worker.','success');
-   $('prompt').value='';$('negative').value='';if($('imageFile'))$('imageFile').value='';await loadDashboard(currentUser);go('history');
-  }catch(err){if(imagePath)await db.storage.from('generation-assets').remove([imagePath]).catch(()=>{});message('genMessage','Could not submit request: '+(err?.message||'Please try again.'),'error')}
-  finally{$('generateBtn').disabled=false}
+   if(imageFile){
+    const extension=imageFile.type==='image/png'?'png':imageFile.type==='image/webp'?'webp':'jpg';
+    imagePath=currentUser.id+'/inputs/'+crypto.randomUUID()+'.'+extension;
+    const {error:uploadError}=await db.storage.from('generation-assets').upload(imagePath,imageFile,{contentType:imageFile.type,upsert:false});
+    if(uploadError)throw new Error('Image upload failed: '+uploadError.message);
+   }
+
+   // All job fields and media settings are saved together by the atomic RPC in the Edge Function.
+   const payload={
+    prompt:fullPrompt,
+    negative_prompt:negativePrompt,
+    mode:selectedMode,
+    duration_seconds:duration,
+    aspect_ratio:ratio,
+    image_path:imagePath,
+    script_text:scriptText,
+    script_language:language,
+    default_voice:voice,
+    output_resolution:resolution,
+    quality_preset:quality,
+    subtitles_enabled:subtitles,
+    lip_sync_requested:lipSync
+   };
+
+   const {data,error}=await db.functions.invoke('create-generation',{body:payload});
+   if(error){
+    let detail=error.message||'The generation request failed.';
+    try{const response=await error.context.json();if(response?.error)detail=response.error;else if(response?.message)detail=response.message}catch(_){}
+    throw new Error(detail);
+   }
+   if(data?.error)throw new Error(data.error);
+
+   const jobId=data?.job_id||data?.job?.id||data?.id||data?.generation_id||data?.generation?.id;
+   if(jobId)jobWasQueued=true;
+   if(data?.success!==true||!jobId){
+    throw new Error('The Edge Function did not confirm a queued job. Confirm that the new create_generation_job_with_media_settings RPC and updated Edge Function are deployed.');
+   }
+   if(data?.settings_saved!==true){
+    throw new Error('The job was created, but the server did not confirm that script and output settings were saved. Do not submit again yet; check the Edge Function response.');
+   }
+   if(scriptText&&data?.script_saved!==true){
+    throw new Error('The job was created, but the server did not confirm that the script was saved. Check the database migration and atomic RPC.');
+   }
+
+   const confirmation=[
+    'Generation queued successfully.',
+    'Job: '+jobId,
+    scriptText?'Script saved.':'No script supplied.',
+    'Voice/output settings saved.',
+    lipSync?'Lip-sync request recorded; rendering requires a separate compatible model.':'Lip-sync not requested.'
+   ].join(' ');
+   message('genMessage',confirmation,'success');
+   $('prompt').value='';
+   $('negative').value='';
+   $('scriptText').value='';
+   if($('imageFile'))$('imageFile').value='';
+   await loadDashboard(currentUser);
+   go('history');
+  }catch(err){
+   // Keep the uploaded image if a job was already queued, so its worker input is not deleted.
+   if(imagePath&&!jobWasQueued){
+    try{await db.storage.from('generation-assets').remove([imagePath])}catch(_){}
+   }
+   message('genMessage','Could not safely confirm the generation request: '+(err?.message||'Please try again.'),'error');
+  }finally{
+   $('generateBtn').disabled=false;
+  }
  }
+
 db.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){
     $('resetRequestPanel').classList.add('hidden');
