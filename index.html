@@ -120,7 +120,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:600px){main{padding:17px 13px 32px}.topbar{margin-bottom:20px;padding-bottom:14px}.hero{min-height:260px;padding:28px 21px;margin-bottom:25px}.hero:before{width:190px;height:190px;right:-25px;opacity:.65}.hero:after{right:48px;font-size:35px;opacity:.65}.hero h1{font-size:32px;max-width:90%}.hero p{max-width:92%;font-size:12px}.two,.auth-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.panel{padding:16px}.auth-panel{padding:17px}.top-actions .ghost{display:none}.preview-image{height:215px}.section-head{margin-top:25px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 
-</style>
+
+ .section-head h3{font:700 15px Manrope;margin:0}.section-head p{font-size:11px;color:var(--muted);margin:4px 0 0}
+ #scriptText{min-height:150px;line-height:1.65}
+ </style>
 </head>
 <body>
 <div class="shell">
@@ -147,7 +150,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     <div class="two"><div class="field"><label for="ratio">ASPECT RATIO</label><select id="ratio"><option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Portrait</option><option value="1:1">1:1 Square</option></select></div><div class="field"><label for="duration">DURATION</label><select id="duration"><option value="60" selected>1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></div></div>
     <div class="two"><div class="field"><label for="style">VISUAL STYLE</label><select id="style"><option>Photorealistic cinema</option><option>Historical realism</option><option>Documentary realism</option><option>Epic fantasy</option><option>Period drama</option></select></div><div class="field"><label for="camera">CAMERA MOVEMENT</label><select id="camera"><option>Slow cinematic tracking</option><option>Wide establishing shot</option><option>Close-up push-in</option><option>Drone / aerial sweep</option><option>Handheld realism</option><option>Static locked shot</option></select></div></div>
     <div class="field"><label for="negative">NEGATIVE PROMPT <span class="muted">(OPTIONAL)</span></label><input id="negative" placeholder="Blurry, distorted face, extra fingers, text, watermark"></div>
-    <button class="generate" id="generateBtn" onclick="submitGeneration()">✦ &nbsp; Submit generation request</button>
+         <div class="section-head" style="margin-top:20px"><div><h3>Script, voices & output quality</h3><p>Optional dialogue track for narration and character voices.</p></div></div>
+     <div class="field"><label for="scriptText">SCRIPT / CHARACTER DIALOGUE</label><textarea id="scriptText" maxlength="12000" placeholder="Narrator: The year is 994. The armies gather outside Ghazni.
+Mahmud: Today, we defend our homeland.
+Ayaz: My Sultan, the troops are ready."></textarea><p class="muted" style="font-size:10px">Use one line per speaker: Character [male/female]: dialogue. Gender tags choose a voice per character. This creates voice-over and subtitles; it does not automatically animate mouth movements.</p></div>
+     <div class="two"><div class="field"><label for="scriptLanguage">DIALOGUE LANGUAGE</label><select id="scriptLanguage"><option value="en">English</option><option value="ur">Urdu</option><option value="tr">Turkish</option></select></div><div class="field"><label for="defaultVoice">DEFAULT VOICE</label><select id="defaultVoice"><option value="auto">Automatic by language</option><option value="en-US-GuyNeural">English · Male</option><option value="en-US-AriaNeural">English · Female</option><option value="ur-PK-AsadNeural">Urdu · Male</option><option value="ur-PK-UzmaNeural">Urdu · Female</option><option value="tr-TR-AhmetNeural">Turkish · Male</option><option value="tr-TR-EmelNeural">Turkish · Female</option></select></div></div>
+     <div class="two"><div class="field"><label for="outputResolution">OUTPUT RESOLUTION</label><select id="outputResolution"><option value="1080p" selected>1080p upscale (1920×1080)</option><option value="720p">720p upscale (1280×720)</option><option value="source">Native render size</option></select></div><div class="field"><label for="qualityPreset">ENCODING QUALITY</label><select id="qualityPreset"><option value="high" selected>High · CRF 19</option><option value="balanced">Balanced · CRF 22</option><option value="compact">Smaller file · CRF 25</option></select></div></div>
+     <div class="chips"><label style="display:flex;align-items:center;gap:8px"><input id="subtitlesEnabled" type="checkbox" checked style="width:auto"> Burn subtitles into video</label><label style="display:flex;align-items:center;gap:8px"><input id="lipSyncRequested" type="checkbox" style="width:auto"> Request experimental lip-sync</label></div>
+     <p class="muted" style="font-size:10px">Lip-sync requires a separate face-animation model and compatible face footage. It is not included in the current LTX worker; selecting it records the request but will not falsely claim lip-sync was rendered.</p>
+<button class="generate" id="generateBtn" onclick="submitGeneration()">✦ &nbsp; Submit generation request</button>
     <div id="genMessage" class="message hidden"></div>
     <p class="muted" style="font-size:10px;margin:12px 0 0">Requests are queued securely. A Kaggle ComfyUI GPU worker must be running to render them; free GPU sessions are temporary and may stop.</p>
    </div>
@@ -185,7 +196,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   <div class="callout" style="margin:12px 0">Premium checkout is not enabled yet. This beta uses temporary free GPU capacity; no payment is collected.</div><div id="authMessage" class="message hidden"></div>
   <div id="dashboard" class="panel hidden"><div class="section-head" style="margin-top:0"><div><h2 id="welcome">Your dashboard</h2><p>Account overview and access.</p></div><span id="dashOwner" class="owner hidden">✦ OWNER</span></div><div class="stats"><div class="stat"><small>ACCOUNT ROLE</small><strong id="roleValue">User</strong></div><div class="stat"><small>AVAILABLE CREDITS</small><strong id="creditsValue">—</strong></div><div class="stat"><small>ACCOUNT EMAIL</small><strong id="emailValue" style="font-size:12px">—</strong></div></div><div id="dashNote" class="callout">Your profile is connected.</div></div>
  </section>
- <section id="history" class="hidden"><div class="section-head"><div><h2>My video generations</h2><p>Your latest text-to-video and image-to-video jobs.</p></div></div><div class="panel"><div id="historyList" class="muted">Sign in to view your generation history.</div></div></section>
+ <section id="history" class="hidden"><div class="section-head"><div><h2>My generations</h2><p>Your latest saved video briefs.</p></div></div><div class="panel"><div id="historyList" class="muted">Sign in to view your generation history.</div></div></section>
  <section id="admin" class="hidden">
   <div class="section-head"><div><h2>Owner Admin Panel</h2><p>Manage creator accounts, credits, premium access and generation jobs.</p></div><span class="owner">✦ OWNER ONLY</span></div>
   <div class="stats">
@@ -224,189 +235,35 @@ function prefix(t){$('prompt').value=($('prompt').value?$('prompt').value+' ':''
 function imagePrefix(t){$('imagePrompt').value=($('imagePrompt').value?$('imagePrompt').value+' ':'')+t;$('imagePrompt').focus()}
 async function submitImageGeneration(){
  if(!currentUser||!currentProfile){message('imageMessage','Please log in before generating an image.','error');return}
- const prompt=$('imagePrompt').value.trim();
- if(prompt.length<3)return message('imageMessage','Please write a more detailed image prompt first.','error');
- const btn=$('imageGenerateBtn');
- btn.disabled=true;
- btn.textContent='Submitting request…';
+ const prompt=$('imagePrompt').value.trim();if(prompt.length<3)return message('imageMessage','Please write a more detailed image prompt first.','error');
+ const btn=$('imageGenerateBtn');btn.disabled=true;btn.textContent='Submitting request…';
  try{
-  const {data,error}=await db.functions.invoke('create-image-generation',{
-   body:{
-    prompt,
-    aspect_ratio:$('imageRatio').value,
-    style:$('imageStyle').value,
-    mode:'text_to_image'
-   }
-  });
-  if(error){
-   let detail=error.message;
-   try{const payload=await error.context.json();if(payload?.error)detail=payload.error}catch(_){}
-   throw new Error(detail);
-  }
-  if(!data?.success||!data?.job?.id){
-   throw new Error(data?.error||'Image job was not created');
-  }
-  $('imagePreviewStatus').textContent='Request queued — waiting for GPU worker';
-  message('imageMessage','Image generation job added to queue. Job ID: '+data.job.id,'success');
-  $('imagePrompt').value='';
-  await loadImageHistory();
- }catch(err){
-  message('imageMessage','Image request could not be submitted: '+(err?.message||'Please try again.'),'error');
- }finally{
-  btn.disabled=false;
-  btn.textContent='✦  Generate image';
- }
+  const {data,error}=await db.functions.invoke('create-image-generation',{body:{prompt,aspect_ratio:$('imageRatio').value,style:$('imageStyle').value,mode:'text_to_image'}});
+  if(error){let detail=error.message;try{const payload=await error.context.json();if(payload?.error)detail=payload.error}catch(_){}throw new Error(detail)}
+  if(data?.error)throw new Error(data.error);
+  if(data?.image_url){$('generatedImagePreview').src=data.image_url;$('imagePreviewBox').classList.add('has-image');$('imagePreviewStatus').textContent='Image generated successfully';$('imageDownloadLink').href=data.image_url;$('imageDownloadLink').classList.remove('hidden');message('imageMessage','Image generated successfully.','success')}
+  else if(data?.status==='queued'||data?.generation_id){$('imagePreviewStatus').textContent='Request queued — waiting for GPU worker';message('imageMessage','Your image request was queued. The image GPU worker must be online to render it. Refresh Image History to track the request.','success')}
+  else{message('imageMessage','The backend accepted the request but did not return an image yet. Check Image History.','success')}
+  $('imagePrompt').value='';await loadImageHistory();
+ }catch(err){message('imageMessage','Image request could not be submitted: '+(err?.message||'Please try again.'),'error')}
+ finally{btn.disabled=false;btn.textContent='✦  Generate image'}
 }
-
-async function getGenerationFileUrl(path, download = false) {
- if (!path) return null;
- const options = download ? { download: true } : undefined;
- const { data, error } = await db.storage
-  .from('generation-assets')
-  .createSignedUrl(path, 3600, options);
- if (error) {
-  console.error('Signed URL error:', error);
-  return null;
- }
- return data?.signedUrl || null;
-}
-
 async function loadImageHistory(){
  if(!currentUser){$('imageHistoryList').textContent='Sign in to view your image history.';return}
- const root=$('imageHistoryList');
- root.textContent='Loading image history…';
- const {data,error}=await db.from('generations')
-  .select('id,prompt,mode,status,created_at,output_image_path,error_message')
-  .eq('user_id',currentUser.id)
-  .eq('mode','text_to_image')
-  .order('created_at',{ascending:false})
-  .limit(20);
- if(error){root.textContent='Could not load image history: '+error.message;return}
- root.replaceChildren();
- if(!data?.length){root.textContent='No image requests yet.';return}
- for(const item of data){
-  const row=document.createElement('div');
-  row.className='history-row';
-  row.style.display='block';
-  const title=document.createElement('b');
-  title.textContent='Image · '+(item.status||'pending');
-  const promptEl=document.createElement('p');
-  promptEl.textContent=item.prompt||'';
-  const date=document.createElement('p');
-  date.className='muted';
-  date.textContent=new Date(item.created_at).toLocaleString();
-  row.append(title,promptEl,date);
-  if(item.error_message){
-   const err=document.createElement('p');
-   err.style.color='#ffb5b5';
-   err.textContent='Error: '+item.error_message;
-   row.append(err);
-  }
-  if(item.status==='completed'&&item.output_image_path){
-   const signedUrl=await getGenerationFileUrl(item.output_image_path);
-   const downloadUrl=await getGenerationFileUrl(item.output_image_path,true);
-   if(signedUrl){
-    const img=document.createElement('img');
-    img.src=signedUrl;
-    img.alt='Generated DRAEGONA image';
-    img.loading='lazy';
-    img.style.cssText='display:block;max-width:min(100%,560px);max-height:420px;border-radius:9px;margin-top:12px';
-    row.append(img);
-    if(downloadUrl){
-     const link=document.createElement('a');
-     link.href=downloadUrl;
-     link.download='draegona-'+item.id+'.png';
-     link.textContent='Download image';
-     link.style.cssText='display:inline-block;margin-top:9px;color:#e0c28a';
-     row.append(link);
-    }
-   }else{
-    const unavailable=document.createElement('p');
-    unavailable.className='muted';
-    unavailable.textContent='Image is completed, but its private file could not be opened. Refresh to try again.';
-    row.append(unavailable);
-   }
-  }else if(item.status==='completed'&&!item.output_image_path){
-   const missing=document.createElement('p');
-   missing.className='muted';
-   missing.textContent='Image job is completed, but output_image_path is not saved yet.';
-   row.append(missing);
-  }
-  root.append(row);
+ const root=$('imageHistoryList');root.textContent='Loading image history…';
+ const {data,error}=await db.from('generations').select('id,prompt,status,created_at,output_image_path,error_message').eq('user_id',currentUser.id).eq('mode','text_to_image').order('created_at',{ascending:false}).limit(20);
+ if(error){root.textContent='Image history is not available yet. Apply the image database migration first. Details: '+error.message;return}
+ root.replaceChildren();if(!data?.length){root.textContent='No image requests yet.';return}
+ for(const item of data){const row=document.createElement('div');row.className='history-row';row.style.display='block';const title=document.createElement('b');title.textContent='Image · '+(item.status||'queued');const promptEl=document.createElement('p');promptEl.textContent=item.prompt||'';const date=document.createElement('p');date.className='muted';date.textContent=new Date(item.created_at).toLocaleString();row.append(title,promptEl,date);
+  if(item.error_message){const err=document.createElement('p');err.style.color='#ffb5b5';err.textContent='Error: '+item.error_message;row.append(err)}
+  if(item.output_image_path){const {data:file,error:fileError}=await db.storage.from('generation-assets').createSignedUrl(item.output_image_path,3600);if(!fileError&&file?.signedUrl){const img=document.createElement('img');img.src=file.signedUrl;img.alt='Generated DRAEGONA image';img.loading='lazy';img.style.cssText='display:block;max-width:min(100%,560px);max-height:420px;border-radius:9px;margin-top:12px';row.append(img);const link=document.createElement('a');link.href=file.signedUrl;link.download='draegona-'+item.id+'.png';link.textContent='Download image';link.style.cssText='display:inline-block;margin-top:9px;color:#e0c28a';row.append(link)}}
+  root.append(row)
  }
 }
 function setMode(b){document.querySelectorAll('[data-mode]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');mode=b.dataset.mode;$('uploadWrap').classList.toggle('hidden',mode!=='image_to_video')}
 function signedUI(on){$('authArea').classList.toggle('hidden',on);$('dashboard').classList.toggle('hidden',!on);$('logoutBtn').classList.toggle('hidden',!on);$('adminNav').classList.toggle('hidden',!(on&&currentProfile?.role==='owner'));if(on){$('topUser').textContent=currentUser.email||'Signed in';$('avatar').textContent=(currentProfile?.display_name||'D').charAt(0).toUpperCase();$('sidePlan').textContent=currentProfile?.role==='owner'?'Owner workspace':'Creator workspace';$('sidePlanText').textContent=currentProfile?.role==='owner'?'Owner access enabled':'Your creator account is active';}}
 async function loadDashboard(user){currentUser=user;const {data:p,error}=await db.from('profiles').select('id,display_name,role,credits,is_premium').eq('id',user.id).maybeSingle();if(error){message('authMessage','Signed in, but profile could not load: '+error.message,'error');return}if(!p){message('authMessage','Login succeeded but profile is missing. Check the new-user profile trigger.','error');return}currentProfile=p;const owner=p.role==='owner';$('welcome').textContent='Welcome, '+(p.display_name||'Creator');$('roleValue').textContent=owner?'OWNER':'Creator';$('creditsValue').textContent=owner?'Unlimited (Owner)':String(p.credits);$('emailValue').textContent=user.email||'—';$('dashOwner').classList.toggle('hidden',!owner);$('ownerBadge').classList.toggle('hidden',!owner);$('dashNote').textContent=owner?'Owner profile detected. Unlimited display is active; real generation capacity depends on the connected GPU backend.':'Your creator profile is active. Your available credits are shown above.';signedUI(true);await loadHistory()}
-async function loadHistory(){
- if(!currentUser)return;
- const root=$('historyList');
- root.textContent='Loading video history…';
- const {data,error}=await db.from('generations')
-  .select('id,prompt,mode,status,created_at,duration_seconds,output_video_path,error_message')
-  .eq('user_id',currentUser.id)
-  .in('mode',['text_to_video','image_to_video'])
-  .order('created_at',{ascending:false})
-  .limit(30);
- if(error){root.textContent='Could not load video history: '+error.message;return}
- root.replaceChildren();
- if(!data?.length){root.textContent='No video generation requests yet.';return}
- for(const item of data){
-  const row=document.createElement('div');
-  row.className='history-row';
-  row.style.display='block';
-  const title=document.createElement('b');
-  title.textContent=item.mode.replaceAll('_',' ')+' · '+(item.status||'pending')+' · '+Math.round((item.duration_seconds||60)/60)+' min';
-  const promptEl=document.createElement('p');
-  promptEl.textContent=item.prompt||'';
-  const meta=document.createElement('p');
-  meta.className='muted';
-  meta.textContent=new Date(item.created_at).toLocaleString();
-  row.append(title,promptEl,meta);
-  if(item.error_message){
-   const err=document.createElement('p');
-   err.style.color='#ffb5b5';
-   err.textContent='Error: '+item.error_message;
-   row.append(err);
-  }
-  if(item.status==='completed'&&item.output_video_path){
-   const previewUrl=await getGenerationFileUrl(item.output_video_path);
-   const downloadUrl=await getGenerationFileUrl(item.output_video_path,true);
-   if(previewUrl){
-    const video=document.createElement('video');
-    video.controls=true;
-    video.preload='metadata';
-    video.src=previewUrl;
-    video.style.width='100%';
-    video.style.maxWidth='720px';
-    video.style.marginTop='10px';
-    row.append(video);
-   }
-   if(downloadUrl){
-    const link=document.createElement('a');
-    link.href=downloadUrl;
-    link.download='draegona-'+item.id+'.mp4';
-    link.textContent='Download video';
-    link.style.display='inline-block';
-    link.style.marginTop='8px';
-    link.style.color='#d5c4ff';
-    row.append(link);
-   }
-   if(!previewUrl&&!downloadUrl){
-    const unavailable=document.createElement('p');
-    unavailable.className='muted';
-    unavailable.textContent='Video is completed, but its private file could not be opened. Refresh to try again.';
-    row.append(unavailable);
-   }
-  }else if(item.status==='completed'&&!item.output_video_path){
-   const missing=document.createElement('p');
-   missing.className='muted';
-   missing.textContent='Video job is completed, but output_video_path is not saved yet.';
-   row.append(missing);
-  }
-  root.append(row);
- }
-}
+async function loadHistory(){if(!currentUser)return;const {data,error}=await db.from('generations').select('id,prompt,mode,status,created_at,duration_seconds,output_video_path,error_message').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);if(error){$('historyList').textContent='Could not load history: '+error.message;return}if(!data?.length){$('historyList').textContent='No generation briefs yet.';return}$('historyList').innerHTML='';for(const x of data){const row=document.createElement('div');row.className='history-row';row.style.display='block';const title=document.createElement('b');title.textContent=x.mode.replaceAll('_',' ')+' · '+(x.status||'queued')+' · '+Math.round((x.duration_seconds||60)/60)+' min';const p=document.createElement('p');p.textContent=x.prompt;row.append(title,p);const meta=document.createElement('p');meta.className='muted';meta.textContent=new Date(x.created_at).toLocaleString();row.append(meta);if(x.error_message){const err=document.createElement('p');err.style.color='#ffb5b5';err.textContent='Error: '+x.error_message;row.append(err)}if(x.status==='completed'&&x.output_video_path){const {data:preview,error:previewError}=await db.storage.from('generation-assets').createSignedUrl(x.output_video_path,3600);const {data:download,error:downloadError}=await db.storage.from('generation-assets').createSignedUrl(x.output_video_path,3600,{download:true});if(!previewError&&!downloadError&&preview?.signedUrl&&download?.signedUrl){const video=document.createElement('video');video.controls=true;video.preload='metadata';video.src=preview.signedUrl;video.style.width='100%';video.style.maxWidth='720px';video.style.marginTop='10px';row.append(video);const a=document.createElement('a');a.href=download.signedUrl;a.download='draegona-'+x.id+'.mp4';a.textContent='Download video';a.style.display='inline-block';a.style.marginTop='8px';a.style.color='#d5c4ff';row.append(a)}}$('historyList').append(row)}}
 $('signupForm').addEventListener('submit',async e=>{e.preventDefault();const {data,error}=await db.auth.signUp({email:$('signupEmail').value.trim(),password:$('signupPassword').value,options:{data:{display_name:$('signupName').value.trim()}}});if(error)return message('authMessage',error.message,'error');if(data.session&&data.user){await loadDashboard(data.user);message('authMessage','Account created successfully.','success')}else{message('authMessage','Account request submitted. If email confirmation is enabled, confirm your email before logging in.','success')}});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error)return message('authMessage',error.message,'error');await loadDashboard(data.user);message('authMessage','You are logged in.','success')});
 
@@ -519,7 +376,29 @@ $('adminPremiumBtn').addEventListener('click',async()=>{
 $('adminRefreshBtn').addEventListener('click',loadAdminData);
 
 async function signOut(){const {error}=await db.auth.signOut();if(error)return message('authMessage',error.message,'error');currentUser=null;currentProfile=null;$('adminNav').classList.add('hidden');$('topUser').textContent='Guest session';$('avatar').textContent='D';$('sidePlan').textContent='Sign in to your studio';$('sidePlanText').textContent='Your creative workspace, all in one place.';signedUI(false);go('studio')}
-async function submitGeneration(){if(!currentUser||!currentProfile){message('genMessage','Please log in before submitting a generation request.','error');return}const prompt=$('prompt').value.trim();if(prompt.length<3)return message('genMessage','Please describe your scene first.','error');let imagePath=null;const imageFile=mode==='image_to_video'?$('imageFile')?.files?.[0]:null;if(mode==='image_to_video'&&!imageFile)return message('genMessage','Please choose a reference image for Image-to-Video.','error');if(imageFile){if(!['image/jpeg','image/png','image/webp'].includes(imageFile.type))return message('genMessage','Use JPG, PNG, or WEBP images only.','error');if(imageFile.size>10*1024*1024)return message('genMessage','Reference image must be 10 MB or smaller.','error')}const duration=Number($('duration').value);const ratio=$('ratio').value;const fullPrompt=[prompt,'Visual style: '+$('style').value,'Camera movement: '+$('camera').value,'Aspect ratio: '+ratio].join('\n');$('generateBtn').disabled=true;try{if(imageFile){imagePath=currentUser.id+'/inputs/'+crypto.randomUUID()+'.'+(imageFile.type==='image/png'?'png':imageFile.type==='image/webp'?'webp':'jpg');const {error:uploadError}=await db.storage.from('generation-assets').upload(imagePath,imageFile,{contentType:imageFile.type,upsert:false});if(uploadError)throw new Error('Image upload failed: '+uploadError.message)}const {data,error}=await db.functions.invoke('create-generation',{body:{prompt:fullPrompt,negative_prompt:$('negative').value.trim(),mode,duration_seconds:duration,aspect_ratio:ratio,image_path:imagePath}});if(error){let detail=error.message;try{const payload=await error.context.json();if(payload?.error)detail=payload.error}catch(_){}throw new Error(detail)}if(data?.error)throw new Error(data.error);message('genMessage','Your request has been queued. The Kaggle GPU worker must be running to render the video. Open My Generations to track it.','success');$('prompt').value='';$('negative').value='';if($('imageFile'))$('imageFile').value='';await loadDashboard(currentUser);go('history')}catch(err){if(imagePath){await db.storage.from('generation-assets').remove([imagePath]).catch(()=>{})}message('genMessage','Could not submit request: '+(err?.message||'Please try again.'),'error')}finally{$('generateBtn').disabled=false}}
+ async function submitGeneration(){
+  if(!currentUser||!currentProfile){message('genMessage','Please log in before submitting a generation request.','error');return}
+  const prompt=$('prompt').value.trim();if(prompt.length<3)return message('genMessage','Please describe your scene first.','error');
+  let imagePath=null;const imageFile=mode==='image_to_video'?$('imageFile')?.files?.[0]:null;
+  if(mode==='image_to_video'&&!imageFile)return message('genMessage','Please choose a reference image for Image-to-Video.','error');
+  if(imageFile&&(!['image/jpeg','image/png','image/webp'].includes(imageFile.type)||imageFile.size>10*1024*1024))return message('genMessage','Use a JPG, PNG or WEBP image up to 10 MB.','error');
+  const duration=Number($('duration').value),ratio=$('ratio').value;
+  const fullPrompt=[prompt,'Visual style: '+$('style').value,'Camera movement: '+$('camera').value,'Aspect ratio: '+ratio,'Quality direction: photorealistic, coherent anatomy, natural motion, detailed textures, stable exposure, no flicker'].join('\n');
+  const scriptText=$('scriptText').value.trim(),language=$('scriptLanguage').value,voice=$('defaultVoice').value;
+  $('generateBtn').disabled=true;
+  try{
+   if(imageFile){imagePath=currentUser.id+'/inputs/'+crypto.randomUUID()+'.'+(imageFile.type==='image/png'?'png':imageFile.type==='image/webp'?'webp':'jpg');const {error:uploadError}=await db.storage.from('generation-assets').upload(imagePath,imageFile,{contentType:imageFile.type,upsert:false});if(uploadError)throw new Error('Image upload failed: '+uploadError.message)}
+   const {data,error}=await db.functions.invoke('create-generation',{body:{prompt:fullPrompt,negative_prompt:$('negative').value.trim(),mode,duration_seconds:duration,aspect_ratio:ratio,image_path:imagePath}});
+   if(error){let detail=error.message;try{const payload=await error.context.json();if(payload?.error)detail=payload.error}catch(_){}throw new Error(detail)}if(data?.error)throw new Error(data.error);
+   let jobId=data?.id||data?.generation_id||data?.job_id||data?.generation?.id;
+   if(!jobId){const {data:found,error:findErr}=await db.from('generations').select('id').eq('user_id',currentUser.id).eq('prompt',fullPrompt).eq('status','pending').order('created_at',{ascending:false}).limit(1).maybeSingle();if(!findErr)jobId=found?.id}
+   if(jobId){const {error:settingsError}=await db.rpc('save_generation_media_settings',{p_job_id:jobId,p_script_text:scriptText,p_language:language,p_voice:voice,p_resolution:$('outputResolution').value,p_quality:$('qualityPreset').value,p_subtitles_enabled:$('subtitlesEnabled').checked,p_lip_sync_requested:$('lipSyncRequested').checked});if(settingsError)throw new Error('Job queued, but media settings could not be saved. Apply the DRAEGONA media migration and retry this job: '+settingsError.message)}
+   else if(scriptText)throw new Error('The generation was queued, but its job ID was not returned; script/voice settings were not saved. Check Edge Function response fields.');
+   message('genMessage','Your request is queued. The worker will render the video and, when a script is supplied, generate voice-over and subtitles. Lip-sync is not yet available in this worker.','success');
+   $('prompt').value='';$('negative').value='';if($('imageFile'))$('imageFile').value='';await loadDashboard(currentUser);go('history');
+  }catch(err){if(imagePath)await db.storage.from('generation-assets').remove([imagePath]).catch(()=>{});message('genMessage','Could not submit request: '+(err?.message||'Please try again.'),'error')}
+  finally{$('generateBtn').disabled=false}
+ }
 db.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){
     $('resetRequestPanel').classList.add('hidden');
